@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Instituto Federal - Código de Cores</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #b3e6b3;
+    display: flex;
+}
+
+/* LATERAIS */
+.lateral {
+    width: 140px;
+    background-color: #1b7f3a;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-around;
+}
+
+/* DESENHO DO RESISTOR */
+.resistor {
+    position: relative;
+    width: 90px;
+    height: 25px;
+    background: #f5deb3;
+    border-radius: 15px;
+}
+
+.resistor::before,
+.resistor::after {
+    content: "";
+    position: absolute;
+    width: 50px;
+    height: 5px;
+    background: silver;
+    top: 10px;
+}
+
+.resistor::before {
+    left: -50px;
+}
+
+.resistor::after {
+    right: -50px;
+}
+
+/* FAIXAS COLORIDAS */
+.faixa {
+    position: absolute;
+    width: 8px;
+    height: 25px;
+}
+
+.faixa1 { left: 20px; background: brown; }
+.faixa2 { left: 35px; background: red; }
+.faixa3 { left: 50px; background: gold; }
+
+/* CONTAINER */
+.container {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.card {
+    background: white;
+    padding: 30px;
+    width: 500px;
+    border-radius: 10px;
+    box-shadow: 0px 0px 10px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+h1 {
+    color: #1b7f3a;
+    margin-bottom: 5px;
+}
+
+h2 {
+    font-weight: normal;
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+select, button {
+    width: 80%;
+    padding: 8px;
+    margin: 5px 0;
+    font-size: 14px;
+}
+
+button {
+    background-color: #1b7f3a;
+    color: white;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+#resultado {
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: 20px;
+    color: #1b7f3a;
+}
+</style>
+</head>
+
+<body>
+
+<div class="lateral">
+    <div class="resistor">
+        <div class="faixa faixa1"></div>
+        <div class="faixa faixa2"></div>
+        <div class="faixa faixa3"></div>
+    </div>
+    <div class="resistor">
+        <div class="faixa faixa1"></div>
+        <div class="faixa faixa2"></div>
+        <div class="faixa faixa3"></div>
+    </div>
+</div>
+
+<div class="container">
+<div class="card">
+
+<h1>INSTITUTO FEDERAL</h1>
+<h2>Calculadora de Código de Cores</h2>
+
+<label>Quantidade de faixas</label><br>
+<select id="tipo" onchange="atualizarFaixas()">
+    <option value="4">4</option>
+    <option value="5">5</option>
+</select><br>
+
+<label>1ª Faixa</label><br>
+<select id="faixa1"></select><br>
+
+<label>2ª Faixa</label><br>
+<select id="faixa2"></select><br>
+
+<div id="faixa3Container" style="display:none;">
+    <label>3ª Faixa</label><br>
+    <select id="faixa3"></select><br>
+</div>
+
+<label>Multiplicador</label><br>
+<select id="multiplicador"></select><br>
+
+<label>Tolerância</label><br>
+<select id="tolerancia"></select><br>
+
+<button onclick="calcular()">CALCULAR</button>
+
+<div id="resultado"></div>
+
+</div>
+</div>
+
+<div class="lateral">
+    <div class="resistor">
+        <div class="faixa faixa1"></div>
+        <div class="faixa faixa2"></div>
+        <div class="faixa faixa3"></div>
+    </div>
+    <div class="resistor">
+        <div class="faixa faixa1"></div>
+        <div class="faixa faixa2"></div>
+        <div class="faixa faixa3"></div>
+    </div>
+</div>
+
+<script>
+const digitos = {
+    "Preto": 0, "Marrom": 1, "Vermelho": 2, "Laranja": 3,
+    "Amarelo": 4, "Verde": 5, "Azul": 6,
+    "Violeta": 7, "Cinza": 8, "Branco": 9
+};
+
+const multiplicadores = {
+    "Preto": 1, "Marrom": 10, "Vermelho": 100, "Laranja": 1000,
+    "Amarelo": 10000, "Verde": 100000, "Azul": 1000000,
+    "Violeta": 10000000, "Cinza": 100000000,
+    "Branco": 1000000000, "Dourado": 0.1, "Prateado": 0.01
+};
+
+const tolerancias = {
+    "Marrom": "±1%", "Vermelho": "±2%", "Verde": "±0.5%",
+    "Azul": "±0.25%", "Violeta": "±0.1%",
+    "Cinza": "±0.05%", "Dourado": "±5%", "Prateado": "±10%"
+};
+
+function preencherSelect(id, objeto) {
+    const select = document.getElementById(id);
+    for (let cor in objeto) {
+        let option = document.createElement("option");
+        option.value = cor;
+        option.text = cor;
+        select.appendChild(option);
+    }
+}
+
+preencherSelect("faixa1", digitos);
+preencherSelect("faixa2", digitos);
+preencherSelect("faixa3", digitos);
+preencherSelect("multiplicador", multiplicadores);
+preencherSelect("tolerancia", tolerancias);
+
+function atualizarFaixas() {
+    const tipo = document.getElementById("tipo").value;
+    document.getElementById("faixa3Container").style.display =
+        tipo === "5" ? "block" : "none";
+}
+
+function calcular() {
+    try {
+        const tipo = document.getElementById("tipo").value;
+        const d1 = digitos[faixa1.value];
+        const d2 = digitos[faixa2.value];
+        const mult = multiplicadores[multiplicador.value];
+        const tol = tolerancias[tolerancia.value];
+
+        let valor;
+
+        if (tipo === "4") {
+            valor = (d1 * 10 + d2) * mult;
+        } else {
+            const d3 = digitos[faixa3.value];
+            valor = (d1 * 100 + d2 * 10 + d3) * mult;
+        }
+
+        document.getElementById("resultado").innerText =
+            valor + " Ω  " + tol;
+
+    } catch {
+        document.getElementById("resultado").innerText =
+            "Erro: preencha todas as faixas.";
+    }
+}
+</script>
+
+</body>
+</html>
